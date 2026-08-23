@@ -3,9 +3,10 @@ import type { Project } from "@/types/project";
 /**
  * NOTE: Bu dizideki projelerin çoğu hâlâ yer tutucu (placeholder) örnek
  * verilerdir; gerçek proje bilgileri eklenene kadar tasarım ve UX'i
- * sergilemek için kullanılır. Üç tanesi artık gerçek: Janset Sigorta,
- * RealEye ve CodeWise. Gerçek içerik eklerken yalnızca bu dosya
- * güncellenir, component/layout kodu değişmez.
+ * sergilemek için kullanılır. Beş tanesi artık gerçek: Janset Sigorta,
+ * RealEye, CodeWise, UluTech Platformu ve Pizza Pizza Kıbrıs. Gerçek
+ * içerik eklerken yalnızca bu dosya güncellenir, component/layout kodu
+ * değişmez.
  *
  * Sıralama kasıtlı: en güçlü (en keskin problem/çözüm eşleşmesi, en özgün
  * mekanizma) en üstte. İlk `HOME_PROJECT_COUNT` (bkz. lib/constants.ts) tanesi
@@ -13,29 +14,29 @@ import type { Project } from "@/types/project";
  */
 export const projects: Project[] = [
   {
-    id: "config-drift-detective",
-    slug: "config-drift-detective",
-    title: "Config Drift Detective",
-    category: "Developer Tool",
+    id: "wayfinder",
+    slug: "wayfinder",
+    title: "Wayfinder",
+    category: "Product",
     shortDescription:
-      "Ortamlar arasındaki gerçek altyapı farkını, ham bir diff değil nedensel bir açıklama olarak sunan bir DevOps aracı.",
+      "Ekiplerin Confluence, GitHub ve Slack'e dağılmış teknik bilgisini tek aramadan bulabildiği bir arama aracı.",
     longDescription:
-      "Config Drift Detective, staging ve production gibi ortamların IaC kaynağında 'aynı' göründüğü ama gerçekte farklı davrandığı durumları yakalamak için kuruldu. Araç, Terraform tanımlarını değil, bulut sağlayıcı API'lerinden çektiği gerçek çalışan altyapı durumunu karşılaştırır ve aradaki farkı düz dille, nedensel bir cümleye çevirir.",
+      "Wayfinder, mühendislik ekiplerinin dağınık dokümantasyon kaynakları arasında kaybolan bilgiyi tek bir semantik aramadan bulmasını sağlayan bir araçtır. Anahtar kelime eşleşmesi yerine anlam benzerliğine dayanır, böylece sonuç dokümanda geçen kelimelerle birebir aynı olmasa da doğru cevabı bulabilir.",
     purpose:
-      "Bir mühendisin 'staging'de çalışıyordu, prod'da neden farklı davranıyor?' sorusuna dakikalar içinde, nedensel bir cevap verebilmesini sağlamak.",
-    role: "DevOps & Backend Mühendisi",
-    technologies: ["Go", "Terraform", "AWS SDK", "PostgreSQL", "gRPC", "Docker"],
-    year: 2025,
+      "Mühendislik ekiplerinin, dağınık dokümantasyon kaynakları arasında kaybolan bilgiyi tek aramadan bulabilmesini sağlamak.",
+    role: "Arama & Backend Mühendisi",
+    technologies: ["TypeScript", "Vector DB", "Next.js", "PostgreSQL"],
+    year: 2024,
     featured: true,
     visual: { accent: "secondary" },
     challenge:
-      "Ekipler ortamlar arası farkları yalnızca Terraform/IaC kaynağını karşılaştırarak denetliyordu; kaynak aynı göründüğünde bile gerçek çalışan sistemde elle değiştirilmiş bir parametre sessizce kalıyordu. Örneğin bir API gateway'in rate limit değeri Terraform'da 1000 req/s yazsa da, bir olay sırasında elle 400'e düşürülüp asla geri alınmamış olabiliyordu ve bunu kimse fark etmiyordu.",
+      "Yeni katılan mühendisler, aynı sorunun cevabının hangi araçta (Confluence'ta eski bir sayfa mı, kapatılmış bir GitHub issue'su mu, altı ay önceki bir Slack konuşması mı) olduğunu bilmediği için aynı soruları defalarca soruyordu; cevap genelde üçünden birinde vardı ama hangisinde olduğunu tahmin etmek gerekiyordu.",
     solution:
-      "Bulut sağlayıcı API'lerinden her ortamın gerçek çalışan yapılandırmasını 15 dakikada bir çeken bir tarayıcı kurduk; ham diff'i doğrudan göstermek yerine ~40 bilinen parametre kalıbına (rate limit, timeout, ölçekleme eşiği, feature flag) eşleyip her biri için 'X alanı Y'den Z'ye değişti, olası etkisi şu' diyen bir açıklama cümlesine çeviren bir katman ekledik; tanınmayan bir alan farkı için de en azından ham ama okunur bir cümle üretiliyor.",
+      "Üç kaynağı da düzenli aralıklarla (Confluence ve GitHub günlük, Slack saatlik) tarayıp tek bir vektör indekste birleştiren, anahtar kelime yerine anlam benzerliğine göre sıralayan bir arama uçbirimi kurduk; her sonuç kaynağıyla ve orijinal belgeye giden doğrudan bağlantıyla birlikte gösteriliyor.",
     outcome:
-      "'Neden staging'de çalışıyor da prod'da çalışmıyor' tipi sorulara harcanan debug süresi kısaldı. Daha önce günler süren bu tür bir araştırma, tarayıcının bir sonraki turunda (en geç 15 dakika içinde) ilgili parametreyi işaretlemesiyle dakikalara indi; sessiz kalmış elle yapılan değişiklikler artık devreye girmeden önce yakalanıyor.",
+      "Yeni katılan bir mühendisin ilk haftalarında sorduğu tekrarlayan sorulardan çoğu, artık bir kıdemliye ulaşmadan önce arama çubuğunda cevap buluyordu; kıdemli mühendisler de dağınık geçmiş kararları yeniden bulmak için Slack'te insan aramak yerine doğrudan araca yöneldi.",
     learnings:
-      "En büyük öğrenme, ortamın 'gerçek' durumunun IaC tanımından bağımsız olduğuydu; bunu yakalamanın tek yolu çalışan sistemin kendisini düzenli sorgulamaktan geçiyordu. Ham bir diff yerine nedensel bir açıklama üretmek de aracın ekipler tarafından gerçekten güvenilip kullanılmasını sağlayan asıl fark oldu.",
+      "Arama kalitesini asıl belirleyen model gücünden çok kaynak seçimi ve güncel tutma disipliniymiş; indeks ne kadar akıllı olursa olsun güncel olmayan bir kaynaktan doğru cevap çıkmıyor.",
   },
   {
     id: "project-nova",
@@ -87,31 +88,6 @@ export const projects: Project[] = [
       "Asıl zorluk beklediğim yerde çıkmadı: veri toplamak kolaydı, cihazdan cihaza tutarsız formatları güvenilir şekilde normalize etmek zordu. Bu katmana erken yatırım yapmak sonraki her şeyi kolaylaştırdı.",
   },
   {
-    id: "argument-cartographer",
-    slug: "argument-cartographer",
-    title: "Argument Cartographer",
-    category: "AI",
-    shortDescription:
-      "Uzun bir metnin mantıksal iskeletini (iddia, destek, varsayım) görsel bir grafiğe döken, zayıf noktaları işaretleyen bir yazma aracı.",
-    longDescription:
-      "Argument Cartographer, uzun bir deneme, öneri ya da rapor metnini okuyup altındaki mantıksal yapıyı çıkaran bir yazma aracıdır. Her iddiayı, onu destekleyen kanıtı ve metnin hiç söylemeden varsaydığı öncülleri ayrıştırıp tek bir görsel grafikte birbirine bağlar. Amaç, yazarın kendi akıl yürütmesine çok yakın olduğu için fark edemediği zayıf halkaları (desteksiz kalmış bir iddiayı ya da hiç sorgulanmamış bir varsayımı) yayınlanmadan önce görünür kılmak.",
-    purpose:
-      "Bir yazarın, kendi argümanındaki desteksiz iddiaları ve söylenmemiş varsayımları, okuyucu fark etmeden önce kendisinin görebilmesini sağlamak.",
-    role: "Full-stack & AI Mühendisi",
-    technologies: ["TypeScript", "Next.js", "LLM API", "D3.js", "PostgreSQL"],
-    year: 2025,
-    featured: true,
-    visual: { accent: "secondary" },
-    challenge:
-      "Yazarlar kendi argümanlarına çok yakın oldukları için mantıksal boşlukları göremiyordu; bir iddiayı destekleyen tek 'kanıt', çoğu zaman iddianın kendisinin başka kelimelerle tekrarından ibaretti ama yazar bunu son okumada bile fark etmiyordu. Bu tür boşluklar genelde ancak hakem eleştirisinde ortaya çıkıyor, bu da geç ve maliyetli bir geri bildirim döngüsü yaratıyordu.",
-    solution:
-      "Metni cümle cümle bir LLM ile sınıflandırıp her cümleyi 'iddia', 'destek' ya da 'varsayım' etiketiyle işaretleyen, aralarındaki referans ilişkisini çıkaran bir işlem hattı kurduk; sonucu düzyazı olarak değil, düğümleri ve kenarları olan bir grafik (D3.js) olarak gösterdik. Bir iddia düğümüne giren destek kenarı yoksa ya da bir varsayım hiçbir iddiaya bağlanmıyorsa, düğüm otomatik olarak işaretleniyor.",
-    outcome:
-      "Erken kullanıcılar, 3-4 bin kelimelik taslaklarda ortalama 4-6 desteksiz iddia ya da işaretlenmemiş varsayım buldu. Bunların çoğu, yazarın kendisinin daha önce hiç fark etmediği noktalardı. Özellikle çok iddialı, uzun metinlerde son-okuma turlarının sayısı azaldı.",
-    learnings:
-      "Dil bilgisi ve akış kusursuz görünse bile altındaki iddia zinciri kırık olabiliyor, yani 'iyi yazılmış' olmak 'mantıksal olarak sağlam' olmak anlamına gelmiyor. Yapıyı görselleştirmek, metni tekrar tekrar okumaktan çok daha hızlı bir şekilde bu farkı ortaya çıkarıyor.",
-  },
-  {
     id: "authcore",
     slug: "authcore",
     title: "AuthCore",
@@ -144,7 +120,7 @@ export const projects: Project[] = [
     shortDescription:
       "Bir sigorta acentesi için sıfırdan tasarlayıp geliştirdiğim, poliçe bilgisi ve teklif taleplerini dijitalleştiren kurumsal web sitesi.",
     longDescription:
-      "Janset Sigorta, bir sigorta acentesi için sıfırdan tasarlayıp geliştirdiğim, framework kullanılmadan düz HTML/CSS/JavaScript ile kurulmuş kurumsal bir web sitesidir. Kasko, trafik, DASK ve sağlık sigortası gibi her poliçe türü için ayrı bilgi sayfaları, doğrudan teklif talebi bırakılabilen bir iletişim formu ve mobil öncelikli responsive bir tasarım içerir. Artık aktif olarak yayında değil, ancak uçtan uca teslim ettiğim ilk müşteri projesi olarak burada duruyor.",
+      "Janset Sigorta, bir sigorta acentesi için sıfırdan tasarlayıp geliştirdiğim, framework kullanılmadan düz HTML/CSS/JavaScript ile kurulmuş kurumsal bir web sitesidir. Kasko, trafik, DASK ve sağlık sigortası gibi her poliçe türü için ayrı bilgi sayfaları, doğrudan teklif talebi bırakılabilen bir iletişim formu ve mobil öncelikli responsive bir tasarım içerir. Artık aktif olarak yayında değil.",
     purpose:
       "Bir sigorta acentesinin çevrimiçi varlığını sıfırdan kurup, müşterilerin poliçe bilgisi almasını ve teklif talep etmesini kolaylaştırmak.",
     role: "Web Geliştirici (Freelance)",
@@ -160,6 +136,31 @@ export const projects: Project[] = [
       "Acente artık her sigorta türü için aranabilir, kendi başına bilgi veren bir sayfaya ve doğrudan teklif isteği bırakılabilen bir forma sahip oldu. Müşteriler temel bilgi için aramadan önce siteye bakabiliyordu.",
     learnings:
       "Bu, uçtan uca teslim ettiğim ilk gerçek müşteri projesiydi. Buradan çıkardığım ders: gerçek bir işletmenin ihtiyacı çoğu zaman en yeni teknoloji değil, hızlı, anlaşılır ve bakımı kolay bir site. Karmaşıklığı gerekçesiz eklemek yerine ihtiyaca göre ölçeklendirmeyi burada öğrendim.",
+  },
+  {
+    id: "ulutech-platform",
+    slug: "ulutech-platform",
+    title: "UluTech Platformu",
+    category: "Web Platform",
+    shortDescription:
+      "Uludağ Üniversitesi bünyesindeki UluTech için tek başıma geliştirdiğim, ihale ve teklif süreçlerini bir e-ticaret modülüyle aynı admin panelinden yöneten kapsamlı bir platform.",
+    longDescription:
+      "UluTech Platformu, ihale ilanı yayınlamadan teklif toplamaya, ürün satışından sipariş yönetimine kadar birden fazla iş sürecini tek bir sistemde birleştiren, tek başıma sıfırdan geliştirdiğim ticari amaçlı bir web platformudur. UluTech'in bu alanda daha önce hiçbir yazılım sistemi yoktu; ihale ve satış süreçlerini yönetecek her şeyi baştan tasarladım. Tedarikçi firmalar sisteme kayıt olup açık ihalelere teklif verebiliyor, aynı platformdaki e-ticaret modülünden ürün ve hizmet siparişi verebiliyordu; her iki taraf da tek bir admin panelinden yönetiliyordu. Şu anda aktif olarak kullanımda değil.",
+    purpose:
+      "UluTech'in daha önce hiç sahip olmadığı bir ihale ve satış altyapısını sıfırdan kurup, tek bir platformdan yönetilebilir hale getirmek.",
+    role: "Full-stack Geliştirici (Freelance)",
+    technologies: ["Next.js", "TypeScript", "PostgreSQL", "Prisma", "Node.js"],
+    year: 2024,
+    featured: true,
+    visual: { accent: "secondary" },
+    challenge:
+      "UluTech'in ihale ve satış süreçlerini yönetecek hiçbir yazılım sistemi yoktu: ihale teklifleri e-posta ile toplanıp elle Excel'e aktarılıyor, hangi teklifin ne zaman geldiği ve hangi dokümanın güncel olduğu net takip edilemiyordu. Ürün ve hizmet satışı için de sıfırdan kurulması gereken bir e-ticaret altyapısı yoktu.",
+    solution:
+      "Tedarikçi firmaların kayıt olup açık ihaleleri görebildiği, son teklif tarihinden önce doküman yükleyerek teklif verebildiği bir ihale modülü kurdum; admin tarafında tüm teklifler fiyat ve teslim süresine göre sıralanan tek bir karşılaştırma tablosunda toplanıyor, süresi geçen teklifler otomatik olarak kapatılıyor. Aynı kod tabanı üzerine ürün kataloğu, sepet ve sipariş takibi olan bir e-ticaret modülü ekledim; ihale ve e-ticaret tarafı aynı rol tabanlı admin panelinden yönetiliyor.",
+    outcome:
+      "UluTech, ihale tekliflerini artık tek bir sistemden, kim ne zaman ne teklif etti sorusuna anında cevap verebilecek şekilde takip edebiliyor; e-ticaret modülü sayesinde ürün ve hizmet satışı için ayrı bir sistem kurmasına gerek kalmadı.",
+    learnings:
+      "Aynı platformda hem iç süreç yönetimini (ihale) hem müşteriye açık bir e-ticaret akışını bir arada tutmak, en çok rol tabanlı yetkilendirmede zorladı: bir tedarikçi firmanın kendi teklifini görebilmesi ama başka bir firmanın teklifine asla erişememesi gerekiyordu. Bu projede yetkilendirmeyi en baştan ekran bazlı değil veri bazlı tasarlamanın kritik olduğunu öğrendim.",
   },
   {
     id: "realeye",
@@ -212,6 +213,56 @@ export const projects: Project[] = [
       "Bir 'öğretme' aracı yazarken asıl zorluk doğru cevabı üretmek değil, o cevabı ne zaman göstereceğimi bulmakmış: çok hızlı gösterince kullanıcı düşünmeyi bırakıyor, çok geciktirince sinirleniyor. Kullanıcıyı erken pes ettirmeden kendi kendine düşünmeye teşvik eden zamanlamayı tutturmak, cevabın kendisinden daha zor çıktı.",
   },
   {
+    id: "pizza-pizza-kibris",
+    slug: "pizza-pizza-kibris",
+    title: "Pizza Pizza Kıbrıs",
+    category: "Web Platform",
+    shortDescription:
+      "Kıbrıs'ta bir pizza restoranı için sıfırdan tasarlayıp geliştirdiğim, menü ve işletme bilgilerini dijitalleştiren kurumsal web sitesi.",
+    longDescription:
+      "Pizza Pizza Kıbrıs, tek başıma sıfırdan geliştirdiğim, yerel bir pizza restoranı için kurulmuş mobil öncelikli bir web sitesidir. Menü kategorilere ve fiyatlarıyla birlikte listelenir, kategoriler arasında sayfa yenilenmeden geçiş yapılabilir; restoranın konumu, çalışma saatleri ve iletişim bilgileri ayrı bir sayfada net şekilde gösterilir.",
+    purpose:
+      "Restoranın menüsünü, fiyatlarını ve iletişim bilgilerini, müşterinin aramadan önce görebileceği şekilde çevrimiçi erişilebilir hale getirmek.",
+    role: "Web Geliştirici (Freelance)",
+    technologies: ["HTML5", "CSS3", "JavaScript"],
+    year: 2023,
+    featured: false,
+    visual: { accent: "primary" },
+    challenge:
+      "Restoranın çevrimiçi bir menüsü yoktu; müşteri fiyat ya da ürün içeriğini öğrenmek için bile aramak zorunda kalıyordu, yoğun akşam saatlerinde de hat sürekli meşgul oluyordu.",
+    solution:
+      "Menüyü kategorilere (pizza, içecek, tatlı) ayırıp fiyatlarıyla birlikte listeleyen, mobil öncelikli bir site kurdum; kategori sekmeleri sayfa yenilenmeden JavaScript ile filtreleniyor, böylece müşteri uzun bir listede kaymak yerine aradığı bölüme doğrudan geçebiliyor. Framework kullanmadan düz HTML/CSS/JavaScript ile gitmek bu ölçekte bir restoran sitesi için yeterliydi.",
+    outcome:
+      "Müşteriler artık menüyü ve fiyatları aramadan önce görebiliyor, restoranın konumuna ve çalışma saatlerine de tek bir sayfadan ulaşabiliyor.",
+    learnings:
+      "Küçük bir işletmeyle tek başına çalışırken en büyük avantaj hızdı: yeni bir ürün ya da güncellenen bir fiyat geldiğinde siteyi saatler içinde güncelleyebiliyordum, bu da işletme sahibinin siteyi güncel tutma isteğini artırdı.",
+  },
+  {
+    id: "argument-cartographer",
+    slug: "argument-cartographer",
+    title: "Argument Cartographer",
+    category: "AI",
+    shortDescription:
+      "Uzun bir metnin mantıksal iskeletini (iddia, destek, varsayım) görsel bir grafiğe döken, zayıf noktaları işaretleyen bir yazma aracı.",
+    longDescription:
+      "Argument Cartographer, uzun bir deneme, öneri ya da rapor metnini okuyup altındaki mantıksal yapıyı çıkaran bir yazma aracıdır. Her iddiayı, onu destekleyen kanıtı ve metnin hiç söylemeden varsaydığı öncülleri ayrıştırıp tek bir görsel grafikte birbirine bağlar. Amaç, yazarın kendi akıl yürütmesine çok yakın olduğu için fark edemediği zayıf halkaları (desteksiz kalmış bir iddiayı ya da hiç sorgulanmamış bir varsayımı) yayınlanmadan önce görünür kılmak.",
+    purpose:
+      "Bir yazarın, kendi argümanındaki desteksiz iddiaları ve söylenmemiş varsayımları, okuyucu fark etmeden önce kendisinin görebilmesini sağlamak.",
+    role: "Full-stack & AI Mühendisi",
+    technologies: ["TypeScript", "Next.js", "LLM API", "D3.js", "PostgreSQL"],
+    year: 2025,
+    featured: false,
+    visual: { accent: "secondary" },
+    challenge:
+      "Yazarlar kendi argümanlarına çok yakın oldukları için mantıksal boşlukları göremiyordu; bir iddiayı destekleyen tek 'kanıt', çoğu zaman iddianın kendisinin başka kelimelerle tekrarından ibaretti ama yazar bunu son okumada bile fark etmiyordu. Bu tür boşluklar genelde ancak hakem eleştirisinde ortaya çıkıyor, bu da geç ve maliyetli bir geri bildirim döngüsü yaratıyordu.",
+    solution:
+      "Metni cümle cümle bir LLM ile sınıflandırıp her cümleyi 'iddia', 'destek' ya da 'varsayım' etiketiyle işaretleyen, aralarındaki referans ilişkisini çıkaran bir işlem hattı kurduk; sonucu düzyazı olarak değil, düğümleri ve kenarları olan bir grafik (D3.js) olarak gösterdik. Bir iddia düğümüne giren destek kenarı yoksa ya da bir varsayım hiçbir iddiaya bağlanmıyorsa, düğüm otomatik olarak işaretleniyor.",
+    outcome:
+      "Erken kullanıcılar, 3-4 bin kelimelik taslaklarda ortalama 4-6 desteksiz iddia ya da işaretlenmemiş varsayım buldu. Bunların çoğu, yazarın kendisinin daha önce hiç fark etmediği noktalardı. Özellikle çok iddialı, uzun metinlerde son-okuma turlarının sayısı azaldı.",
+    learnings:
+      "Dil bilgisi ve akış kusursuz görünse bile altındaki iddia zinciri kırık olabiliyor, yani 'iyi yazılmış' olmak 'mantıksal olarak sağlam' olmak anlamına gelmiyor. Yapıyı görselleştirmek, metni tekrar tekrar okumaktan çok daha hızlı bir şekilde bu farkı ortaya çıkarıyor.",
+  },
+  {
     id: "neural-workspace",
     slug: "neural-workspace",
     title: "Neural Workspace",
@@ -237,29 +288,29 @@ export const projects: Project[] = [
       "Bir yapay zekâ ürününde kullanıcının cevaba neden güvenmesi gerektiğini göstermek, benimseme için doğruluğun kendisi kadar önemli çıktı; 'doğru cevap' tek başına bunu sağlamıyor.",
   },
   {
-    id: "wayfinder",
-    slug: "wayfinder",
-    title: "Wayfinder",
-    category: "Product",
+    id: "config-drift-detective",
+    slug: "config-drift-detective",
+    title: "Config Drift Detective",
+    category: "Developer Tool",
     shortDescription:
-      "Ekiplerin Confluence, GitHub ve Slack'e dağılmış teknik bilgisini tek aramadan bulabildiği bir arama aracı.",
+      "Ortamlar arasındaki gerçek altyapı farkını, ham bir diff değil nedensel bir açıklama olarak sunan bir DevOps aracı.",
     longDescription:
-      "Wayfinder, mühendislik ekiplerinin dağınık dokümantasyon kaynakları arasında kaybolan bilgiyi tek bir semantik aramadan bulmasını sağlayan bir araçtır. Anahtar kelime eşleşmesi yerine anlam benzerliğine dayanır, böylece sonuç dokümanda geçen kelimelerle birebir aynı olmasa da doğru cevabı bulabilir.",
+      "Config Drift Detective, staging ve production gibi ortamların IaC kaynağında 'aynı' göründüğü ama gerçekte farklı davrandığı durumları yakalamak için kuruldu. Araç, Terraform tanımlarını değil, bulut sağlayıcı API'lerinden çektiği gerçek çalışan altyapı durumunu karşılaştırır ve aradaki farkı düz dille, nedensel bir cümleye çevirir.",
     purpose:
-      "Mühendislik ekiplerinin, dağınık dokümantasyon kaynakları arasında kaybolan bilgiyi tek aramadan bulabilmesini sağlamak.",
-    role: "Arama & Backend Mühendisi",
-    technologies: ["TypeScript", "Vector DB", "Next.js", "PostgreSQL"],
-    year: 2024,
+      "Bir mühendisin 'staging'de çalışıyordu, prod'da neden farklı davranıyor?' sorusuna dakikalar içinde, nedensel bir cevap verebilmesini sağlamak.",
+    role: "DevOps & Backend Mühendisi",
+    technologies: ["Go", "Terraform", "AWS SDK", "PostgreSQL", "gRPC", "Docker"],
+    year: 2025,
     featured: false,
     visual: { accent: "secondary" },
     challenge:
-      "Yeni katılan mühendisler, aynı sorunun cevabının hangi araçta (Confluence'ta eski bir sayfa mı, kapatılmış bir GitHub issue'su mu, altı ay önceki bir Slack konuşması mı) olduğunu bilmediği için aynı soruları defalarca soruyordu; cevap genelde üçünden birinde vardı ama hangisinde olduğunu tahmin etmek gerekiyordu.",
+      "Ekipler ortamlar arası farkları yalnızca Terraform/IaC kaynağını karşılaştırarak denetliyordu; kaynak aynı göründüğünde bile gerçek çalışan sistemde elle değiştirilmiş bir parametre sessizce kalıyordu. Örneğin bir API gateway'in rate limit değeri Terraform'da 1000 req/s yazsa da, bir olay sırasında elle 400'e düşürülüp asla geri alınmamış olabiliyordu ve bunu kimse fark etmiyordu.",
     solution:
-      "Üç kaynağı da düzenli aralıklarla (Confluence ve GitHub günlük, Slack saatlik) tarayıp tek bir vektör indekste birleştiren, anahtar kelime yerine anlam benzerliğine göre sıralayan bir arama uçbirimi kurduk; her sonuç kaynağıyla ve orijinal belgeye giden doğrudan bağlantıyla birlikte gösteriliyor.",
+      "Bulut sağlayıcı API'lerinden her ortamın gerçek çalışan yapılandırmasını 15 dakikada bir çeken bir tarayıcı kurduk; ham diff'i doğrudan göstermek yerine ~40 bilinen parametre kalıbına (rate limit, timeout, ölçekleme eşiği, feature flag) eşleyip her biri için 'X alanı Y'den Z'ye değişti, olası etkisi şu' diyen bir açıklama cümlesine çeviren bir katman ekledik; tanınmayan bir alan farkı için de en azından ham ama okunur bir cümle üretiliyor.",
     outcome:
-      "Yeni katılan bir mühendisin ilk haftalarında sorduğu tekrarlayan sorulardan çoğu, artık bir kıdemliye ulaşmadan önce arama çubuğunda cevap buluyordu; kıdemli mühendisler de dağınık geçmiş kararları yeniden bulmak için Slack'te insan aramak yerine doğrudan araca yöneldi.",
+      "'Neden staging'de çalışıyor da prod'da çalışmıyor' tipi sorulara harcanan debug süresi kısaldı. Daha önce günler süren bu tür bir araştırma, tarayıcının bir sonraki turunda (en geç 15 dakika içinde) ilgili parametreyi işaretlemesiyle dakikalara indi; sessiz kalmış elle yapılan değişiklikler artık devreye girmeden önce yakalanıyor.",
     learnings:
-      "Arama kalitesini asıl belirleyen model gücünden çok kaynak seçimi ve güncel tutma disipliniymiş; indeks ne kadar akıllı olursa olsun güncel olmayan bir kaynaktan doğru cevap çıkmıyor.",
+      "En büyük öğrenme, ortamın 'gerçek' durumunun IaC tanımından bağımsız olduğuydu; bunu yakalamanın tek yolu çalışan sistemin kendisini düzenli sorgulamaktan geçiyordu. Ham bir diff yerine nedensel bir açıklama üretmek de aracın ekipler tarafından gerçekten güvenilip kullanılmasını sağlayan asıl fark oldu.",
   },
   {
     id: "compose-design-system",
