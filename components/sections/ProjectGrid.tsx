@@ -31,8 +31,14 @@ interface ProjectGridProps {
     running slide/fade mid-flight (Framer restarts the tween from scratch on
     a retarget rather than preserving elapsed progress) instead of letting
     each step's motion finish before the next one begins — that's what reads
-    as a snap/stutter on a fast scroll rather than one continuous glide. */
-const COMMIT_INTERVAL_MS = 320;
+    as a snap/stutter on a fast scroll rather than one continuous glide.
+    Raised from an earlier 320ms after real mobile testing: at 320ms/0.28s
+    the *individual* steps no longer overlapped, but back-to-back on a fast
+    flick they read as an instant blur-past rather than a visible slide —
+    each card barely had any "screen time" before the next replaced it. This
+    still keeps the slide/fade durations comfortably under the interval
+    (same invariant, just slower numbers on both sides of it). */
+const COMMIT_INTERVAL_MS = 420;
 
 /**
  * Vertical single-card "stack" — exactly one project fully visible at a
@@ -261,13 +267,13 @@ export function ProjectGrid({ projects, startIndex = 0, heading }: ProjectGridPr
   // (0.45s) — that's a shared site-wide token, and coupling this fade to it
   // meant retuning it here would silently affect unrelated components. Both
   // this and `positionTransition`'s duration below are deliberately kept
-  // under `COMMIT_INTERVAL_MS` (320ms) so a committed step's slide/fade
+  // under `COMMIT_INTERVAL_MS` (420ms) so a committed step's slide/fade
   // always finishes before the next step is allowed to commit — see that
   // constant's comment for why that matters.
-  const FADE_DURATION_S = 0.2;
+  const FADE_DURATION_S = 0.26;
   const positionTransition = prefersReducedMotion
     ? { duration: motionTokens.duration.fast, ease: "linear" as const }
-    : { duration: 0.28, ease: SLIDE_EASE };
+    : { duration: 0.36, ease: SLIDE_EASE };
   const fadeTransition = prefersReducedMotion
     ? { duration: motionTokens.duration.fast, ease: "linear" as const }
     : { duration: FADE_DURATION_S, ease: EASE_STANDARD };
