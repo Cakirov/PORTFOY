@@ -41,6 +41,7 @@ export default function RootLayout({
   return (
     <html
       lang="tr"
+      data-scroll-behavior="smooth"
       className={`${robotoCondensed.variable} ${inter.variable} ${jetbrainsMono.variable}`}
     >
       <body className="antialiased">
