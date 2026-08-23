@@ -107,11 +107,24 @@ export function ProjectCard({ project, sheetNumber, onOpen, triggerRef, isCurren
           aria-expanded={false}
           aria-controls={`project-panel-${project.slug}`}
           tabIndex={isCurrent ? 0 : -1}
-          className="relative flex w-full flex-1 flex-col text-left md:flex-row"
+          className="relative flex min-h-0 w-full flex-1 flex-col text-left md:flex-row"
         >
+          {/* On a short mobile viewport (address bar visible, a landscape
+              phone, a small device) the card's own `h-full overflow-hidden`
+              box can be shorter than `aspect-square w-full`'s width-derived
+              height, and a flex item's default `min-height: auto` refuses to
+              shrink below its content's natural size — so the whole card
+              (image + text) silently overflowed the box and everything past
+              the image, meaning the title and every line of text, was
+              clipped off entirely: only the diagram was ever visible. Making
+              the image the flexible side (`min-h-0 flex-1 shrink`, so it
+              yields height on a short viewport instead of insisting on its
+              full aspect-square size) and the text block the protected side
+              (`shrink-0`, its natural content size) guarantees the title is
+              always the last thing to lose space, not the first. */}
           <motion.div
             layoutId={`project-image-${project.slug}`}
-            className="relative aspect-square w-full shrink-0 overflow-hidden border-b border-border-strong bg-panel-2 md:aspect-auto md:h-full md:w-[40%] md:border-r md:border-b-0"
+            className="relative aspect-square w-full min-h-0 flex-1 shrink overflow-hidden border-b border-border-strong bg-panel-2 md:aspect-auto md:h-full md:w-[40%] md:shrink-0 md:grow-0 md:border-r md:border-b-0"
           >
             <div className="absolute inset-0 p-6 opacity-90 transition-transform duration-(--motion-normal) group-hover:scale-[1.06] md:p-8">
               <NodeGraphic
@@ -124,7 +137,7 @@ export function ProjectCard({ project, sheetNumber, onOpen, triggerRef, isCurren
             </div>
           </motion.div>
 
-          <div className="flex flex-1 flex-col gap-3 overflow-hidden p-5 md:gap-4 md:p-10">
+          <div className="flex shrink-0 flex-col gap-3 overflow-hidden p-5 md:flex-1 md:shrink md:gap-4 md:p-10">
             <h3 className="text-h2 font-display font-bold text-text-primary">{project.title}</h3>
             <p className="text-body line-clamp-2 text-text-secondary md:line-clamp-3">{project.shortDescription}</p>
 
