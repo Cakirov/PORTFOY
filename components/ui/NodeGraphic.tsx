@@ -86,12 +86,20 @@ const HUB_X = (400 - HUB_W) / 2;
 const HUB_Y = (400 - HUB_H) / 2;
 const HUB_CY = HUB_Y + HUB_H / 2;
 
+// Spreads a column across nearly the full 400-tall canvas instead of a fixed
+// 24px gap between ports: a fixed gap keeps the *cluster* centered but its
+// total height barely grows with more items, so a short column (2-3 techs,
+// common for the smaller real projects) only ever occupies a thin band in
+// the middle, the diagram equivalent of a tiny font on a huge page. Deriving
+// the gap from the available space instead makes every column use the same
+// proportion of the canvas regardless of how many items it has.
 function columnYs(count: number): number[] {
   if (count === 0) return [];
-  const gap = 24;
-  const totalH = count * PORT_H + (count - 1) * gap;
-  const startY = (400 - totalH) / 2;
-  return Array.from({ length: count }, (_, i) => startY + i * (PORT_H + gap));
+  const margin = 24;
+  if (count === 1) return [(400 - PORT_H) / 2];
+  const span = 400 - margin * 2;
+  const gap = (span - count * PORT_H) / (count - 1);
+  return Array.from({ length: count }, (_, i) => margin + i * (PORT_H + gap));
 }
 
 function buildSidePort(id: string, rawLabel: string, x: number, y: number, active: boolean): PortConfig {

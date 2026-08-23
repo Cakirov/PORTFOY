@@ -92,24 +92,46 @@ export function ProjectDetailPanel({ project, sheetNumber, onClose, restoreScrol
       ref={panelRef}
       className="fixed inset-0 z-[60] h-[100dvh] overflow-y-auto overscroll-contain border border-border-strong bg-bg-elevated"
     >
-      <div className="flex items-center border-b border-border-strong px-5 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 text-label-sm tracking-wide text-text-tertiary uppercase">
+      <div className="flex items-center justify-between border-b border-border-strong px-5 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 text-label-sm tracking-wide text-text-tertiary uppercase">
+        {/* Was absolutely positioned over the diagram band below (a common
+            "back button over a hero image" pattern) — moved in-flow here
+            once the diagram's own content was made to fill more of that
+            band's height (see NodeGraphic's columnYs), since on narrow
+            viewports the tightened diagram and the floating button now
+            competed for the same top-left corner. `normal-case`/`tracking-
+            normal` undo this row's own uppercase/letter-spacing so the
+            button's label reads exactly as it did floating over the image. */}
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Geri dön"
+          className="inline-flex min-h-10 items-center gap-2 border border-border-strong bg-bg/80 px-4 py-2 font-mono-ui text-small normal-case tracking-normal text-text-primary backdrop-blur-md transition-colors hover:border-accent hover:text-accent"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Geri Dön
+        </button>
         <span>
           Sheet {String(sheetNumber).padStart(2, "0")} <span className="text-accent">Detail</span>
         </span>
       </div>
 
-      <div className="relative">
-        {/* Fixed, modest height instead of `aspect-[21/9]` — at full panel
-            width that ratio scaled the box (and the mostly-empty space
-            around the diagram inside it) up with the viewport, ending up
-            enormous on wide screens. A diagram this size doesn't need — or
-            benefit from — more room than this to read clearly. */}
+      <div className="bg-panel-2">
+        {/* The diagram's own SVG viewBox is a square (see NodeGraphic).
+            Letting this band stay full panel width while capping the square
+            itself just moved the emptiness rather than removing it — a
+            narrow square with huge side gutters *and* its own vertical
+            padding read as a mostly-empty slab. Capping the band itself at
+            `container-max` (the same width every other row in this panel
+            uses) and letting the square fill most of *that* narrower width
+            removes the excess gutter on every side at once, so the block
+            reads as sized on purpose instead of empty padding around a small
+            icon. */}
         <motion.div
           layoutId={`project-image-${project.slug}`}
           transition={motionTokens.spring.soft}
-          className="relative h-[220px] w-full overflow-hidden bg-panel-2 md:h-[300px]"
+          className="container-max flex items-center justify-center overflow-hidden px-(--section-px) py-6 md:py-8"
         >
-          <div className="absolute inset-0 p-8 opacity-90 md:p-12">
+          <div className="aspect-square w-full max-w-[300px] opacity-90 sm:max-w-[420px] md:max-w-[480px]">
             <NodeGraphic
               slug={project.slug}
               techLabels={project.technologies}
@@ -118,16 +140,6 @@ export function ProjectDetailPanel({ project, sheetNumber, onClose, restoreScrol
             />
           </div>
         </motion.div>
-
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Geri dön"
-          className="absolute top-5 left-5 inline-flex min-h-10 items-center gap-2 border border-border-strong bg-bg/80 px-4 py-2 font-mono-ui text-small text-text-primary backdrop-blur-md transition-colors hover:border-accent hover:text-accent"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Geri Dön
-        </button>
       </div>
 
       <motion.div
