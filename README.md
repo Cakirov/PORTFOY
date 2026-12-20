@@ -34,3 +34,28 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## Cakirov Yayın Paneli
+
+Yönetim ekranı `/admin` adresinde. Ziyaretçiler içerikleri `/yayinlar`
+sayfasından ve ana sayfadaki Öne Çıkan Yayınlar bölümünden açabilir.
+
+Yerelde denemek için `.env.local` dosyasına `CAKIROV_LOCAL_ADMIN=1` ekleyip
+`npm run dev -- --hostname 127.0.0.1` çalıştırın. Bu geliştirme modu
+örnek içerikleri git dışında tutulan `.cakirov-content` klasörüne yazar.
+
+Vercel için bir Supabase projesinde `supabase/publications.sql` çalıştırın ve
+Supabase Authentication bölümünden tek yönetici hesabını oluşturun.
+Vercel'de şu sunucu ortam değişkenlerini tanımlayın:
+
+- `CAKIROV_SUPABASE_URL` — Supabase proje adresi
+- `CAKIROV_SUPABASE_PUBLISHABLE_KEY` — Supabase publishable anahtarı
+- `CAKIROV_SUPABASE_SECRET_KEY` — Supabase secret anahtarı
+- `CAKIROV_ADMIN_USER_ID` — yönetici hesabının Supabase kullanıcı UUID'si
+
+Vercel Marketplace bağlantısı, ilk üç değer için eşdeğer
+`SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` ve `SUPABASE_SECRET_KEY`
+değişkenlerini doldurur. Bu durumda yalnızca yönetici UUID'si eklenir.
+
+Yönetici, Supabase'de oluşturulan e-posta ve parolayla giriş yapar. Geliştirme
+modundaki içerikler veritabanına otomatik taşınmaz.

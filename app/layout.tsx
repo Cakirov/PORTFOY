@@ -3,11 +3,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { Roboto_Condensed, Inter, JetBrains_Mono } from "next/font/google";
 import { Providers } from "@/components/Providers";
 import { SkipLink } from "@/components/SkipLink";
-import { IntroLoader } from "@/components/IntroLoader";
-import { ScrollProgress } from "@/components/ScrollProgress";
-import { CrosshairCursor } from "@/components/CrosshairCursor";
-import { CoordinateReadout } from "@/components/CoordinateReadout";
-import { SheetIndexRail } from "@/components/SheetIndexRail";
+import { PublicChrome } from "@/components/PublicChrome";
 import { StructuredData } from "@/components/StructuredData";
 import { buildMetadata } from "@/lib/metadata";
 import "../styles/globals.css";
@@ -48,11 +44,7 @@ export default function RootLayout({
         <StructuredData />
         <Providers>
           <SkipLink />
-          <IntroLoader />
-          <ScrollProgress />
-          <CoordinateReadout />
-          <CrosshairCursor />
-          <SheetIndexRail />
+          <PublicChrome />
           {children}
         </Providers>
         <Analytics />
