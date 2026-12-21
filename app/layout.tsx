@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Analytics } from "@vercel/analytics/next";
 import { Roboto_Condensed, Inter, JetBrains_Mono } from "next/font/google";
 import { Providers } from "@/components/Providers";
 import { SkipLink } from "@/components/SkipLink";
@@ -47,7 +46,6 @@ export default function RootLayout({
           <PublicChrome />
           {children}
         </Providers>
-        <Analytics />
       </body>
     </html>
   );

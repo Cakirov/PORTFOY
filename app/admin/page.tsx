@@ -1,19 +1,21 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { ArrowUpRight, Plus } from "lucide-react";
-import { adminConfigured, isPublicationAdmin } from "@/lib/publication-auth";
+import { getPublicationAdminSession } from "@/lib/publication-auth";
 import { getPublications, localPublications } from "@/lib/publication-store";
 import { Editor } from "./Editor";
-import { signIn, signOut } from "./actions";
+import { signOut } from "./actions";
 
-export const metadata: Metadata = { title: "Cakirov Yayın Paneli", robots: { index: false, follow: false } };
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 
-export default async function AdminPage({ searchParams }: { searchParams: Promise<{ edit?: string; login?: string; saved?: string }> }) {
+export default async function AdminPage({ searchParams }: { searchParams: Promise<{ edit?: string; saved?: string }> }) {
   await connection();
+  const token = await getPublicationAdminSession();
+  if (!token) notFound();
   const params = await searchParams;
-  const authenticated = await isPublicationAdmin();
-  const entries = authenticated ? await getPublications("admin").catch(() => null) : [];
+  const entries = await getPublications("admin", token).catch(() => null);
   const entry = entries?.find(({ id }) => id === params.edit) ?? null;
 
   return (
@@ -26,26 +28,13 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           </div>
           <div className="flex items-center gap-5 text-sm">
             <Link className="inline-flex items-center gap-1 text-text-secondary hover:text-accent" href="/" target="_blank" rel="noopener">Siteyi aç <ArrowUpRight size={15} aria-hidden /></Link>
-            {authenticated && !localPublications && <form action={signOut}><button className="text-text-secondary hover:text-accent">Çıkış yap</button></form>}
+            {!localPublications && <form action={signOut}><button className="text-text-secondary hover:text-accent">Çıkış yap</button></form>}
           </div>
         </div>
       </header>
       <main id="main-content" className="mx-auto max-w-[90rem] px-5 pb-12 pt-8 sm:px-8">
-        {!authenticated && (
-          <section className="mx-auto mt-8 max-w-sm rounded-lg border bg-bg-elevated/55 p-6">
-            <h1 className="mb-4 font-display text-3xl font-bold">Yönetici girişi</h1>
-            {adminConfigured ? (
-              <form action={signIn} className="grid gap-4">
-                {params.login === "failed" && <p role="alert" className="text-sm text-danger">Giriş yapılamadı. Bilgilerini kontrol et.</p>}
-                <label className="grid gap-2 text-sm font-semibold">E-posta<input required className="rounded-md border border-border-strong bg-bg px-3 py-2.5" type="email" autoComplete="username" name="email" /></label>
-                <label className="grid gap-2 text-sm font-semibold">Parola<input required className="rounded-md border border-border-strong bg-bg px-3 py-2.5" type="password" autoComplete="current-password" name="password" /></label>
-                <button className="rounded-md bg-accent px-4 py-2.5 text-sm font-bold text-text-inverse">Giriş yap</button>
-              </form>
-            ) : <p className="text-sm text-text-secondary">Yönetici bağlantısı henüz yapılandırılmadı.</p>}
-          </section>
-        )}
-        {authenticated && !entries && <p role="alert" className="text-danger">İçerik listesi yüklenemedi. Sayfayı yeniden açmayı dene.</p>}
-        {authenticated && entries && <>
+        {!entries && <p role="alert" className="text-danger">İçerik listesi yüklenemedi. Sayfayı yeniden açmayı dene.</p>}
+        {entries && <>
           <nav aria-label="Yayın paneli" className="mb-7 flex flex-wrap items-center gap-4 border-b pb-4 text-sm">
             <Link href="/admin#icerikler" className="text-text-secondary hover:text-accent">İçerikler</Link>
             {entry && <Link href="/admin" className="inline-flex items-center gap-1 font-semibold text-accent"><Plus size={15} aria-hidden /> Yeni içerik</Link>}

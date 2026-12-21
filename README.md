@@ -37,14 +37,17 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 
 ## Cakirov Yayın Paneli
 
-Yönetim ekranı `/admin` adresinde. Ziyaretçiler içerikleri `/yayinlar`
+Yönetim ekranı `/admin` adresinde. Yönetici `/yonetim-giris` üzerinden giriş
+yapar. Yetkili oturum olmadan `/admin` 404 döndürür. Ziyaretçiler içerikleri `/yayinlar`
 sayfasından ve ana sayfadaki Öne Çıkan Yayınlar bölümünden açabilir.
 
 Yerelde denemek için `.env.local` dosyasına `CAKIROV_LOCAL_ADMIN=1` ekleyip
 `npm run dev -- --hostname 127.0.0.1` çalıştırın. Bu geliştirme modu
 örnek içerikleri git dışında tutulan `.cakirov-content` klasörüne yazar.
 
-Vercel için bir Supabase projesinde `supabase/publications.sql` çalıştırın ve
+Vercel için bir Supabase projesinde `supabase/publications.sql`,
+`supabase/admin-mfa.sql` ve `supabase/publications-access.sql` dosyalarını
+bu sırayla çalıştırın ve
 Supabase Authentication bölümünden tek yönetici hesabını oluşturun.
 Vercel'de şu sunucu ortam değişkenlerini tanımlayın:
 
@@ -52,10 +55,16 @@ Vercel'de şu sunucu ortam değişkenlerini tanımlayın:
 - `CAKIROV_SUPABASE_PUBLISHABLE_KEY` — Supabase publishable anahtarı
 - `CAKIROV_SUPABASE_SECRET_KEY` — Supabase secret anahtarı
 - `CAKIROV_ADMIN_USER_ID` — yönetici hesabının Supabase kullanıcı UUID'si
+- `CAKIROV_MFA_SETUP_CODE` — yalnızca ilk doğrulama kurulumu için rastgele, en az 24 karakterli gizli kod
 
 Vercel Marketplace bağlantısı, ilk üç değer için eşdeğer
 `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` ve `SUPABASE_SECRET_KEY`
-değişkenlerini doldurur. Bu durumda yalnızca yönetici UUID'si eklenir.
+değişkenlerini doldurur. Bu durumda yönetici UUID'si ve ilk kurulum kodu eklenir.
 
-Yönetici, Supabase'de oluşturulan e-posta ve parolayla giriş yapar. Geliştirme
-modundaki içerikler veritabanına otomatik taşınmaz.
+Yönetici, e-posta ve paroladan sonra kurulum kodunu girip QR kodunu doğrulama
+uygulamasında tarar. İlk doğrulama tamamlanınca Supabase'de bu doğrulayıcı
+yöneticiye bağlanır. Vercel'deki kurulum kodu daha sonra kaldırılabilir.
+Sonraki girişlerde parola ve doğrulama uygulamasındaki kod gerekir.
+Kayıtlı doğrulayıcının erişimi kaybolursa önce sahipliği Supabase panelinden
+doğrulayın ve eski faktörü kaldırıp güvenilir faktör kaydını sıfırlayın.
+Geliştirme modundaki içerikler veritabanına otomatik taşınmaz.

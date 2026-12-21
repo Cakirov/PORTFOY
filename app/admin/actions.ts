@@ -2,31 +2,19 @@
 
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { adminCookie, authenticatePublicationAdmin, isPublicationAdmin } from "@/lib/publication-auth";
+import { adminSignInPath, clearPublicationSession, getPublicationAdminSession } from "@/lib/publication-auth";
 import { getPublication, savePublication } from "@/lib/publication-store";
 import { coverUrl, publicationFields, publicationPath, videoFromUrl } from "@/lib/publications";
 
-export async function signIn(form: FormData) {
-  const email = String(form.get("email") ?? "").trim();
-  const password = String(form.get("password") ?? "");
-  let authenticated = false;
-  if (email && email.length <= 254 && password && password.length <= 1024) {
-    try {
-      authenticated = await authenticatePublicationAdmin(email, password);
-    } catch {}
-  }
-  redirect(authenticated ? "/admin" : "/admin?login=failed");
-}
-
 export async function signOut() {
-  (await cookies()).set(adminCookie, "", { path: "/admin", maxAge: 0 });
-  redirect("/admin");
+  await clearPublicationSession();
+  redirect(adminSignInPath);
 }
 
 export async function storeContent(_previous: { error: string }, form: FormData) {
-  if (!await isPublicationAdmin()) return { error: "Oturumun sona erdi. Giriş yaptıktan sonra tekrar dene." };
+  const token = await getPublicationAdminSession();
+  if (!token) return { error: "Oturumun sona erdi. Giriş yaptıktan sonra tekrar dene." };
   const id = String(form.get("id") ?? "") || null;
   const version = String(form.get("version") ?? "") || null;
   const intent = form.get("intent");
@@ -58,14 +46,14 @@ export async function storeContent(_previous: { error: string }, form: FormData)
   const updatedAt = new Date().toISOString();
   const recordId = id ?? randomUUID();
   try {
-    const previous = id ? await getPublication(id, false) : null;
+    const previous = id ? await getPublication(id, token) : null;
     if (id && (!previous || previous.updatedAt !== version)) {
       return { error: "İçerik başka bir sekmede değişmiş. Sayfayı yenileyip tekrar dene." };
     }
     const publishedAt = intent === "publish" ? previous?.publishedAt ?? updatedAt : null;
     const saved = await savePublication({
       ...fields, id: recordId, publishedAt, updatedAt, topics: [...uniqueTopics.values()],
-    }, version);
+    }, version, token);
     if (!saved) return { error: "İçerik değişmiş. Sayfayı yenileyip tekrar dene." };
   } catch {
     return { error: "İçerik kaydedilemedi. Biraz sonra tekrar dene." };
