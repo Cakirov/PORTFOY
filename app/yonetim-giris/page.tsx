@@ -21,6 +21,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
       <section className="rounded-lg border bg-bg-elevated/55 p-6">
         <h1 className="mb-5 font-display text-3xl font-bold">Yönetici girişi</h1>
         {status === "failed" && <p role="alert" className="mb-4 text-sm text-danger">Giriş yapılamadı. Bilgilerini kontrol et.</p>}
+        {status === "password-set" && <p role="status" className="mb-4 text-sm">Parolan kaydedildi. Yeni parolanla giriş yap.</p>}
         {status === "code" && <p role="alert" className="mb-4 text-sm text-danger">Kod doğrulanamadı veya oturumun süresi doldu.</p>}
         {step === "password" && (
           <form action={signIn} className="grid gap-4">

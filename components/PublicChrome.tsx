@@ -10,7 +10,7 @@ import { SheetIndexRail } from "@/components/SheetIndexRail";
 
 export function PublicChrome() {
   const path = usePathname();
-  if (path === "/admin" || path.startsWith("/admin/") || path === "/yonetim-giris") return null;
+  if (path === "/admin" || path.startsWith("/admin/") || path === "/yonetim-giris" || path === "/parola-yenile") return null;
   if (path === "/yayinlar" || path.startsWith("/yayinlar/")) return <Analytics />;
   return <>
     <Analytics />

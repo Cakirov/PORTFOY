@@ -47,9 +47,9 @@ async function clearCookies(...names: string[]) {
   for (const name of names) jar.set(name, "", { ...cookieOptions, maxAge: 0 });
 }
 
-async function authRequest(path: string, token?: string, body?: object) {
+async function authRequest(path: string, token?: string, body?: object, method = body ? "POST" : "GET") {
   const response = await fetch(`${databaseUrl}/auth/v1/${path}`, {
-    method: body ? "POST" : "GET", cache: "no-store", signal: AbortSignal.timeout(7000),
+    method, cache: "no-store", signal: AbortSignal.timeout(7000),
     headers: {
       apikey: publicationPublicKey!,
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
@@ -165,4 +165,18 @@ export async function verifyPublicationMfa(code: string) {
 
 export async function clearPublicationSession() {
   await clearCookies(activeCookie, passwordCookie, setupCookie);
+}
+
+export async function resetPublicationPassword(accessToken: string, password: string) {
+  if (!adminConfigured) return false;
+  if (!await owner(accessToken)) return false;
+  const claims = JSON.parse(Buffer.from(accessToken.split(".")[1], "base64url").toString("utf8"));
+  const now = Math.floor(Date.now() / 1000);
+  if (!Array.isArray(claims.amr) || !claims.amr.some((entry: { method: string; timestamp: number }) =>
+    entry?.method === "otp" && Number.isInteger(entry.timestamp) && entry.timestamp >= now - 900 && entry.timestamp <= now + 60,
+  )) return false;
+  const updated = await authRequest("user", accessToken, { password }, "PUT");
+  if (updated?.id !== ownerId) return false;
+  await clearPublicationSession();
+  return true;
 }

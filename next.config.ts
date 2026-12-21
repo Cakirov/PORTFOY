@@ -15,7 +15,7 @@ const nextConfig: NextConfig = {
       { key: "X-Content-Type-Options", value: "nosniff" },
       { key: "Content-Security-Policy", value: "frame-ancestors 'none'; base-uri 'self'; form-action 'self'" },
     ];
-    return ["/admin/:path*", "/yonetim-giris"].map((source) => ({ source, headers }));
+    return ["/admin/:path*", "/yonetim-giris", "/parola-yenile"].map((source) => ({ source, headers }));
   },
 };
 
