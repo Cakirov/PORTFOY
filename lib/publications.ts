@@ -36,6 +36,8 @@ export const publicationFields = z.object({
   topics: z.array(z.string().trim().min(1).max(40)).max(8),
   listed: z.boolean(),
   featured: z.boolean(),
+  listedOrder: z.number().int().min(1).max(999).optional(),
+  featuredOrder: z.number().int().min(1).max(999).optional(),
 });
 
 export const publicationRecord = publicationFields.extend({
@@ -51,6 +53,18 @@ export const emptyPublication: PublicationFields = {
   kind: "article", title: "", body: "", videoUrl: "", cover: "",
   topics: [], listed: true, featured: false,
 };
+
+export const featuredPublicationLimit = 3;
+export const publicationOrderKeys = { listed: "listedOrder", featured: "featuredOrder" } as const;
+export type PublicationLocation = keyof typeof publicationOrderKeys;
+export type PlacementEntry = Pick<Publication, "id" | "title" | "kind" | "listed" | "featured" | "listedOrder" | "featuredOrder" | "publishedAt">;
+
+export function comparePublicationPlacement(a: PlacementEntry, b: PlacementEntry, location: PublicationLocation) {
+  const key = publicationOrderKeys[location];
+  return (a[key] ?? 1000) - (b[key] ?? 1000)
+    || Date.parse(b.publishedAt!) - Date.parse(a.publishedAt!)
+    || b.id.localeCompare(a.id);
+}
 
 export function coverUrl(value: string) {
   try {

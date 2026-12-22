@@ -2,7 +2,7 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { mkdir, readFile, readdir, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { publicationRecord, type Publication } from "@/lib/publications";
+import { comparePublicationPlacement, featuredPublicationLimit, publicationOrderKeys, publicationRecord, type Publication } from "@/lib/publications";
 
 const directory = join(process.cwd(), ".cakirov-content");
 export const localPublications = process.env.NODE_ENV === "development"
@@ -46,8 +46,8 @@ export async function getPublications(view: "admin" | "listed" | "featured", tok
       .filter((row): row is Publication => row !== null);
     if (view === "admin") return rows.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
     const published = rows.filter((row) => row.publishedAt && row[view])
-      .sort((a, b) => b.publishedAt!.localeCompare(a.publishedAt!));
-    return view === "featured" ? published.slice(0, 3) : published;
+      .sort((a, b) => comparePublicationPlacement(a, b, view));
+    return view === "featured" ? published.slice(0, featuredPublicationLimit) : published;
   }
   if (!hasPublicationDatabase) return [];
   if (view === "admin") return database({ select: "content", order: "updated_at.desc" }, {}, token);
@@ -55,8 +55,8 @@ export async function getPublications(view: "admin" | "listed" | "featured", tok
     select: "content",
     published_at: "not.is.null",
     [view]: "eq.true",
-    order: "published_at.desc,id.desc",
-    ...(view === "featured" ? { limit: "3" } : {}),
+    order: `content->${publicationOrderKeys[view]}.asc.nullslast,published_at.desc,id.desc`,
+    ...(view === "featured" ? { limit: String(featuredPublicationLimit) } : {}),
   });
 }
 

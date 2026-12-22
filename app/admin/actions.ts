@@ -7,6 +7,11 @@ import { adminSignInPath, clearPublicationSession, getPublicationAdminSession } 
 import { getPublication, savePublication } from "@/lib/publication-store";
 import { coverUrl, publicationFields, publicationPath, videoFromUrl } from "@/lib/publications";
 
+function optionalOrder(value: FormDataEntryValue | null) {
+  if (value === null || value === "") return undefined;
+  return typeof value === "string" && /^\d{1,3}$/.test(value) ? Number(value) : NaN;
+}
+
 export async function signOut() {
   await clearPublicationSession();
   redirect(adminSignInPath);
@@ -28,8 +33,10 @@ export async function storeContent(_previous: { error: string }, form: FormData)
     topics: String(form.get("topics") ?? "").split(",").map((topic) => topic.trim()).filter(Boolean),
     listed: form.has("listed"),
     featured: form.has("featured"),
+    listedOrder: form.has("listed") ? optionalOrder(form.get("listedOrder")) : undefined,
+    featuredOrder: form.has("featured") ? optionalOrder(form.get("featuredOrder")) : undefined,
   });
-  if (!result.success) return { error: "Alan uzunluklarını ve konu etiketlerini kontrol et." };
+  if (!result.success) return { error: "Alan uzunluklarını, konu etiketlerini ve 1–999 arasındaki sıra değerlerini kontrol et." };
   const fields = result.data;
   if (fields.cover && !coverUrl(fields.cover)) return { error: "Kapak için HTTPS görsel bağlantısı gir." };
   if (fields.kind === "article") fields.videoUrl = "";

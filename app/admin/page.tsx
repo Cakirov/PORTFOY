@@ -2,13 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
-import { ArrowUpRight, Plus } from "lucide-react";
+import { ArrowUpRight, LogOut, PenLine } from "lucide-react";
 import { getPublicationAdminSession } from "@/lib/publication-auth";
 import { getPublications, localPublications } from "@/lib/publication-store";
 import { Editor } from "./Editor";
+import { Library } from "./Library";
 import { signOut } from "./actions";
 
-export const metadata: Metadata = { robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Yayın Paneli", robots: { index: false, follow: false } };
 
 export default async function AdminPage({ searchParams }: { searchParams: Promise<{ edit?: string; saved?: string }> }) {
   await connection();
@@ -17,49 +18,35 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   const params = await searchParams;
   const entries = await getPublications("admin", token).catch(() => null);
   const entry = entries?.find(({ id }) => id === params.edit) ?? null;
+  const library = entries?.map(({ id, title, kind, listed, featured, listedOrder, featuredOrder, topics, publishedAt }) => ({
+    id, title, kind, listed, featured, listedOrder, featuredOrder, topics, publishedAt,
+  })) ?? [];
 
   return (
-    <div className="min-h-screen bg-bg">
-      <header className="border-b bg-panel-2">
-        <div className="mx-auto flex max-w-[90rem] flex-wrap items-center justify-between gap-3 px-5 py-4 sm:px-8">
-          <div className="flex items-center gap-3">
-            <span className="grid size-9 place-items-center border border-accent font-mono text-[11px] font-bold text-accent">CKR</span>
-            <p className="font-semibold">Cakirov Yayın Paneli</p>
-          </div>
-          <div className="flex items-center gap-5 text-sm">
-            <Link className="inline-flex items-center gap-1 text-text-secondary hover:text-accent" href="/" target="_blank" rel="noopener">Siteyi aç <ArrowUpRight size={15} aria-hidden /></Link>
-            {!localPublications && <form action={signOut}><button className="text-text-secondary hover:text-accent">Çıkış yap</button></form>}
+    <div className="min-h-screen bg-bg bg-[radial-gradient(ellipse_at_top_right,var(--panel-2),transparent_55%)]">
+      <header className="border-b bg-panel-2/75">
+        <div className="mx-auto flex max-w-[100rem] flex-wrap items-center justify-between gap-x-5 gap-y-3 px-4 py-4 sm:px-7">
+          <Link href="/admin" className="flex items-center gap-3">
+            <span className="grid size-10 place-items-center rounded-xl border border-accent/45 bg-accent-soft text-accent"><PenLine size={19} aria-hidden /></span>
+            <span className="font-display text-xl font-bold">Cakirov Yayın Paneli</span>
+          </Link>
+          <div className="flex items-center gap-4 text-sm font-medium">
+            <Link href="/" target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 text-text-secondary hover:text-text-primary">Siteyi aç <ArrowUpRight size={15} aria-hidden /></Link>
+            {!localPublications && <form action={signOut}><button className="inline-flex items-center gap-1.5 text-text-secondary hover:text-text-primary"><LogOut size={15} aria-hidden /> Çıkış yap</button></form>}
           </div>
         </div>
       </header>
-      <main id="main-content" className="mx-auto max-w-[90rem] px-5 pb-12 pt-8 sm:px-8">
-        {!entries && <p role="alert" className="text-danger">İçerik listesi yüklenemedi. Sayfayı yeniden açmayı dene.</p>}
-        {entries && <>
-          <nav aria-label="Yayın paneli" className="mb-7 flex flex-wrap items-center gap-4 border-b pb-4 text-sm">
-            <Link href="/admin#icerikler" className="text-text-secondary hover:text-accent">İçerikler</Link>
-            {entry && <Link href="/admin" className="inline-flex items-center gap-1 font-semibold text-accent"><Plus size={15} aria-hidden /> Yeni içerik</Link>}
-            {localPublications && <span className="ml-auto font-mono text-xs text-accent">Yerel önizleme</span>}
-          </nav>
-          {params.saved && entry && <p role="status" className="mb-5 rounded-md border border-accent/50 bg-accent-soft px-4 py-3 text-sm">{entry.publishedAt ? "İçerik yayımlandı." : "Taslak kaydedildi."}</p>}
-          <Editor key={entry ? `${entry.id}:${entry.updatedAt}` : "new"} entry={entry} />
-          <section id="icerikler" className="mt-10" aria-labelledby="entries-title">
-            <h2 id="entries-title" className="mb-4 text-xl font-bold">İçerikler</h2>
-            {entries.length ? (
-              <ul className="divide-y overflow-hidden rounded-lg border bg-bg-elevated/55">
-                {entries.map((item) => (
-                  <li key={item.id}>
-                    <Link href={`/admin?edit=${item.id}`} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 hover:bg-accent-soft" aria-current={entry?.id === item.id ? "page" : undefined}>
-                      <span className="min-w-0 flex-1 break-words font-semibold">{item.title || "Başlıksız taslak"}</span>
-                      <span className="text-xs text-text-secondary">
-                        {item.publishedAt ? ["Yayında", item.listed && "Yayınlar", item.featured && "Ana Sayfa"].filter(Boolean).join(" · ") : "Taslak"}
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            ) : <p className="text-sm text-text-secondary">Kaydedilmiş içerik yok.</p>}
-          </section>
-        </>}
+      <main id="main-content" className="mx-auto max-w-[100rem] px-4 pb-12 pt-6 sm:px-7 sm:pt-8">
+        {!entries ? <p role="alert" className="rounded-xl border border-danger/40 p-4 text-sm text-danger">İçerik arşivi yüklenemedi. Sayfayı yenileyip tekrar dene.</p> : (
+          <div className="grid items-start gap-5 lg:grid-cols-[14rem_minmax(0,1fr)] xl:grid-cols-[15.5rem_minmax(0,1fr)]">
+            <div className="min-w-0 lg:col-start-2 lg:row-start-1">
+              {params.edit && !entry && <p role="alert" className="mb-4 rounded-xl border border-danger/40 p-4 text-sm text-danger">Bu içerik bulunamadı. Arşivden bir içerik seçebilirsin.</p>}
+              {params.saved && entry && <p role="status" className="mb-4 rounded-xl border border-secondary/35 bg-secondary-soft px-4 py-3 text-sm">{entry.publishedAt ? "İçerik yayımlandı." : "Taslak kaydedildi."}</p>}
+              <Editor key={entry ? `${entry.id}:${entry.updatedAt}` : "new"} entry={entry} placements={library.filter(({ publishedAt }) => publishedAt)} />
+            </div>
+            <div className="min-w-0 self-stretch lg:col-start-1 lg:row-start-1"><Library entries={library} currentId={entry?.id} /></div>
+          </div>
+        )}
       </main>
     </div>
   );

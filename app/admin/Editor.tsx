@@ -2,122 +2,187 @@
 
 import { useActionState, useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, FileText, LayoutGrid, Play } from "lucide-react";
+import { ArrowUpRight, Check, Eye, FileText, House, LayoutGrid, List, Play } from "lucide-react";
 import { PublicationArticle, PublicationCard } from "@/components/Publications";
-import { emptyPublication, publicationPath, type Publication, type PublicationFields } from "@/lib/publications";
+import {
+  comparePublicationPlacement, emptyPublication, featuredPublicationLimit, publicationOrderKeys, publicationPath,
+  type PlacementEntry, type Publication, type PublicationFields, type PublicationLocation,
+} from "@/lib/publications";
 import { storeContent } from "./actions";
 
-const fieldStyle = "mt-2 w-full min-w-0 rounded-md border border-border-strong bg-bg px-3 py-2.5 text-sm placeholder:text-text-secondary";
-const panelStyle = "min-w-0 rounded-lg border bg-bg-elevated/55 p-5 sm:p-6";
-const secondaryButton = "rounded-md border border-border-strong px-4 py-2.5 text-sm font-semibold hover:border-accent disabled:opacity-50";
-const primaryButton = "rounded-md border border-accent bg-accent px-4 py-2.5 text-sm font-semibold text-text-inverse hover:bg-accent-strong disabled:opacity-50";
-const optionButton = "inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-md border px-2 text-sm font-semibold aria-pressed:border-accent aria-pressed:bg-accent-soft aria-pressed:text-accent";
-const locations = [
-  { key: "listed", label: "Yayınlar", detail: "Tüm yayınların listesi" },
-  { key: "featured", label: "Ana Sayfa", detail: "Öne Çıkan Yayınlar" },
+const field = "mt-2 block w-full min-w-0 rounded-lg border border-border-strong/70 bg-bg/80 px-3 py-2.5 text-sm placeholder:text-text-secondary focus:border-accent focus:outline-none";
+const panel = "min-w-0 rounded-2xl border bg-panel-2/65 p-4 sm:p-6";
+const secondaryButton = "inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg border border-border-strong px-3.5 py-2 text-sm font-semibold transition hover:border-accent disabled:opacity-50";
+const primaryButton = "inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg border border-accent bg-accent px-4 py-2 text-sm font-bold text-text-inverse transition hover:bg-accent-strong disabled:opacity-50";
+const tabButton = "inline-flex min-h-9 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-semibold text-text-secondary transition hover:text-text-primary aria-pressed:bg-bg-elevated aria-pressed:text-text-primary";
+
+const destinations = [
+  { key: "listed", label: "Yayınlar", description: "Tüm yazı ve videoların listelendiği sayfa.", path: "/yayinlar", icon: List },
+  { key: "featured", label: "Ana Sayfa", description: "Giriş bölümünün altındaki Öne Çıkan Yayınlar.", path: "/#yayinlar", icon: House },
 ] as const;
 
-export function Editor({ entry }: { entry: Publication | null }) {
+export function Editor({ entry, placements }: { entry: Publication | null; placements: PlacementEntry[] }) {
   const [content, setContent] = useState<PublicationFields>(entry ?? emptyPublication);
   const [topicText, setTopicText] = useState(entry?.topics.join(", ") ?? "");
   const [preview, setPreview] = useState<"card" | "page">("card");
-  const [location, setLocation] = useState<(typeof locations)[number]["key"]>("featured");
+  const [location, setLocation] = useState<PublicationLocation>(entry?.featured && !entry.listed ? "featured" : "listed");
+  const [previewDate] = useState(() => new Date().toISOString());
   const [{ error }, formAction, pending] = useActionState(storeContent, { error: "" });
   const [confirmUnpublish, setConfirmUnpublish] = useState(false);
-  const selected = locations.filter(({ key }) => content[key]);
-  const currentLocation = selected.find(({ key }) => key === location) ?? selected[0];
+  const draftId = entry?.id ?? "~new";
   const publication = {
     ...content,
     topics: topicText.split(",").map((topic) => topic.trim()).filter(Boolean),
+    publishedAt: entry?.publishedAt ?? previewDate,
   };
+  const placement: PlacementEntry = { ...publication, id: draftId };
+  const ordered = [...placements.filter((item) => item.id !== draftId), placement]
+    .filter((item) => item[location])
+    .sort((a, b) => comparePublicationPlacement(a, b, location));
+  const position = ordered.findIndex((item) => item.id === draftId);
+  const start = location === "featured" ? 0 : Math.max(0, Math.min(position - 1, ordered.length - 3));
+  const neighbors = ordered.slice(start, start + featuredPublicationLimit);
+  const outsideFeatured = location === "featured" && position >= featuredPublicationLimit;
+  const activeDestination = destinations.find(({ key }) => key === location)!;
 
   function change<K extends keyof PublicationFields>(key: K, value: PublicationFields[K]) {
     setContent((current) => ({ ...current, [key]: value }));
   }
 
   return (
-    <form action={formAction} noValidate>
+    <form action={formAction} noValidate className="min-w-0">
       <input type="hidden" name="id" value={entry?.id ?? ""} />
       <input type="hidden" name="version" value={entry?.updatedAt ?? ""} />
       <input type="hidden" name="kind" value={content.kind} />
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <p className="mb-2 font-mono text-xs font-semibold uppercase tracking-[.16em] text-accent">{entry?.publishedAt ? "Yayında" : "Taslak"}</p>
-          <h1 className="font-display text-4xl font-bold sm:text-5xl">{entry ? "İçeriği düzenle" : "Yeni içerik"}</h1>
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-4 border-b pb-5">
+        <div className="min-w-0">
+          <div className="mb-2 flex items-center gap-3">
+            <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold ${entry?.publishedAt ? "border-secondary/35 bg-secondary-soft text-secondary" : "bg-bg-elevated text-text-secondary"}`}>
+              <span className="size-1.5 rounded-full bg-current" />{entry?.publishedAt ? "Yayında" : entry ? "Taslak" : "Yeni taslak"}
+            </span>
+            <Link href="#icerikler" className="text-xs text-text-secondary underline lg:hidden">İçerik arşivi</Link>
+          </div>
+          <h1 className="font-display text-4xl font-bold tracking-tight sm:text-5xl">{entry ? "İçeriği düzenle" : "Yeni içerik"}</h1>
+          {entry?.title && <p className="mt-1 break-words text-sm text-text-secondary">{entry.title}</p>}
+          <nav aria-label="Düzenleyici bölümleri" className="mt-3 flex flex-wrap gap-3 text-xs font-semibold">
+            <a href="#yayin-konumu" className="text-accent hover:underline">Yayın konumu</a>
+            <a href="#yayin-onizleme" className="text-text-secondary hover:text-text-primary hover:underline">Önizleme</a>
+          </nav>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {entry?.publishedAt ? (
             <>
-              <Link href={publicationPath(entry.id)} target="_blank" rel="noopener" className={secondaryButton}>Yayını aç</Link>
+              <Link href={publicationPath(entry.id)} target="_blank" rel="noopener" className={secondaryButton}>Yayını aç <ArrowUpRight size={15} aria-hidden /></Link>
               <button className={secondaryButton} type="button" disabled={pending} onClick={() => setConfirmUnpublish(true)}>Yayından kaldır</button>
             </>
           ) : <button className={secondaryButton} name="intent" value="draft" type="submit" disabled={pending}>Taslağı kaydet</button>}
-          <button className={primaryButton} name="intent" value="publish" type="submit" disabled={pending}>{pending ? "Kaydediliyor…" : entry?.publishedAt ? "Değişiklikleri yayımla" : "Yayınla"}</button>
+          <button className={primaryButton} name="intent" value="publish" type="submit" disabled={pending}>{pending ? "Kaydediliyor…" : entry?.publishedAt ? "Değişiklikleri yayımla" : "Yayımla"}</button>
         </div>
       </div>
-      {error && <p role="alert" className="mb-5 rounded-md border border-danger/50 bg-bg px-4 py-3 text-sm text-danger">{error}</p>}
-      {confirmUnpublish && <div className="mb-5 flex flex-wrap items-center gap-3 rounded-md border border-accent/50 p-3">
-        <p className="mr-auto text-sm">İçerik taslak olarak saklanacak ve ziyaretçiler artık göremeyecek.</p>
+      {error && <p role="alert" className="mb-5 rounded-xl border border-danger/45 bg-bg px-4 py-3 text-sm text-danger">{error}</p>}
+      {confirmUnpublish && <div className="mb-5 flex flex-wrap items-center gap-3 rounded-xl border border-accent/50 bg-accent-soft p-4">
+        <p className="mr-auto text-sm">İçerik siteden kaldırılıp taslak olarak saklanacak.</p>
         <button className={secondaryButton} type="button" onClick={() => setConfirmUnpublish(false)}>Vazgeç</button>
-        <button className={primaryButton} name="intent" value="draft" type="submit" disabled={pending}>Onayla</button>
+        <button className={primaryButton} name="intent" value="draft" type="submit" disabled={pending}>Yayından kaldır</button>
       </div>}
 
-      <div className="grid items-start gap-4 lg:grid-cols-[1fr_.72fr_1.18fr]">
-        <section className={panelStyle} aria-labelledby="editor-title">
-          <h2 id="editor-title" className="mb-4 text-lg font-bold">İçerik</h2>
-          <div className="mb-5 flex gap-2" role="group" aria-label="İçerik türü">
-            <button className={optionButton} type="button" aria-pressed={content.kind === "article"} onClick={() => change("kind", "article")}><FileText size={16} aria-hidden /> Yazı</button>
-            <button className={optionButton} type="button" aria-pressed={content.kind === "video"} onClick={() => change("kind", "video")}><Play size={16} aria-hidden /> Video</button>
-          </div>
-          <div className="grid gap-4">
-            <label className="text-sm font-semibold">Başlık
-              <input className={fieldStyle} name="title" value={content.title} maxLength={150} placeholder="İçerik başlığı" onChange={(e) => change("title", e.target.value)} />
-            </label>
-            {content.kind === "video" && <label className="text-sm font-semibold">Video bağlantısı
-              <input className={fieldStyle} name="videoUrl" type="url" value={content.videoUrl} maxLength={500} placeholder="YouTube veya Vimeo bağlantısı" onChange={(e) => change("videoUrl", e.target.value)} />
-            </label>}
-            <label className="text-sm font-semibold">{content.kind === "video" ? "Açıklama" : "Yazı metni"}
-              <textarea className={`${fieldStyle} min-h-32 resize-y`} name="body" value={content.body} maxLength={30_000} placeholder="Buraya yaz…" onChange={(e) => change("body", e.target.value)} />
-            </label>
-            <label className="text-sm font-semibold">Konular
-              <input className={fieldStyle} name="topics" value={topicText} placeholder="Ör. Oyun, Tasarım" maxLength={330} onChange={(e) => setTopicText(e.target.value)} />
-              <span className="mt-1 block text-xs font-normal text-text-secondary">Konuları virgülle ayır.</span>
-            </label>
-            <label className="text-sm font-semibold">Kapak görseli <span className="font-normal text-text-secondary">· isteğe bağlı</span>
-              <input className={fieldStyle} name="cover" type="url" value={content.cover} maxLength={1000} placeholder="https://…" onChange={(e) => change("cover", e.target.value)} />
-            </label>
-          </div>
-        </section>
-
-        <section className={panelStyle} aria-labelledby="placement-title">
-          <h2 id="placement-title" className="mb-4 text-lg font-bold">Nerede görünsün?</h2>
-          <div className="divide-y">
-            {locations.map(({ key, label, detail }) => (
-              <label key={key} className="flex cursor-pointer items-start gap-3 py-3">
-                <input type="checkbox" name={key} checked={content[key]} className="mt-0.5 size-4 accent-accent" onChange={(e) => change(key, e.target.checked)} />
-                <span className="min-w-0 text-sm font-semibold">{label}<span className="mt-1 block text-xs font-normal text-text-secondary">{detail}</span></span>
+      <div className="grid items-start gap-5 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] xl:grid-cols-[minmax(0,1.24fr)_minmax(18rem,1fr)]">
+        <div className="grid min-w-0 gap-5">
+          <section className={panel} aria-labelledby="editor-title">
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+              <h2 id="editor-title" className="font-display text-2xl font-bold">İçerik</h2>
+              <div className="flex min-w-36 gap-1 rounded-lg border bg-bg/80 p-1" role="group" aria-label="İçerik türü">
+                <button className={tabButton} type="button" aria-pressed={content.kind === "article"} onClick={() => change("kind", "article")}><FileText size={14} aria-hidden /> Yazı</button>
+                <button className={tabButton} type="button" aria-pressed={content.kind === "video"} onClick={() => change("kind", "video")}><Play size={14} aria-hidden /> Video</button>
+              </div>
+            </div>
+            <div className="grid gap-4">
+              <label className="text-sm font-semibold">Başlık
+                <input className={field} name="title" value={content.title} maxLength={150} placeholder="İçerik başlığı" onChange={(event) => change("title", event.target.value)} />
               </label>
-            ))}
-          </div>
-        </section>
+              {content.kind === "video" && <label className="text-sm font-semibold">Video bağlantısı
+                <input className={field} name="videoUrl" type="url" value={content.videoUrl} maxLength={500} placeholder="YouTube veya Vimeo bağlantısı" onChange={(event) => change("videoUrl", event.target.value)} />
+              </label>}
+              <label className="text-sm font-semibold">{content.kind === "video" ? "Video açıklaması" : "Yazı metni"}
+                <textarea className={`${field} min-h-44 resize-y leading-relaxed`} name="body" value={content.body} maxLength={30_000} placeholder="Buraya yaz…" onChange={(event) => change("body", event.target.value)} />
+              </label>
+              <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-1 min-[1450px]:grid-cols-2">
+                <label className="text-sm font-semibold">Konular
+                  <input className={field} name="topics" value={topicText} placeholder="Tasarım, Yazılım" maxLength={330} onChange={(event) => setTopicText(event.target.value)} />
+                  <span className="mt-1.5 block text-xs font-normal text-text-secondary">Virgülle ayır. En fazla 8 konu.</span>
+                </label>
+                <label className="text-sm font-semibold">Kapak görseli <span className="font-normal text-text-secondary">· isteğe bağlı</span>
+                  <input className={field} name="cover" type="url" value={content.cover} maxLength={1000} placeholder="https://…" onChange={(event) => change("cover", event.target.value)} />
+                </label>
+              </div>
+            </div>
+          </section>
 
-        <section className={panelStyle} aria-labelledby="preview-title">
-          <h2 id="preview-title" className="mb-4 text-lg font-bold">Önizleme</h2>
-          <div className="mb-4 flex gap-2" role="group" aria-label="Önizleme görünümü">
-            <button className={optionButton} type="button" aria-pressed={preview === "card"} onClick={() => setPreview("card")}><LayoutGrid size={16} aria-hidden /> Sitedeki kart</button>
-            <button className={optionButton} type="button" aria-pressed={preview === "page"} onClick={() => setPreview("page")}><FileText size={16} aria-hidden /> İçerik sayfası</button>
+          <section id="yayin-konumu" className={`${panel} scroll-mt-5`} aria-labelledby="placement-title">
+            <h2 id="placement-title" className="font-display text-2xl font-bold">Yayın konumu</h2>
+            <p id="placement-help" className="mb-4 mt-1 text-sm leading-relaxed text-text-secondary">Numaralı içerikler küçükten büyüğe önce gösterilir. Aynı numaradaki ve numarasız içerikler kendi içinde yeniden eskiye sıralanır.</p>
+            <div className="grid gap-3">
+              {destinations.map(({ key, label, description, icon: Icon }) => {
+                const orderKey = publicationOrderKeys[key];
+                const checked = content[key];
+                return (
+                  <div key={key} className={`rounded-xl border p-3.5 transition ${checked ? "border-accent/40 bg-accent-soft/50" : "bg-bg/55"}`}>
+                    <label className="flex cursor-pointer items-center gap-3">
+                      <Icon size={19} className={`shrink-0 ${checked ? "text-accent" : "text-text-secondary"}`} aria-hidden />
+                      <span className="min-w-0 flex-1 text-sm font-bold">{label}<span className="mt-0.5 block text-xs font-normal leading-relaxed text-text-secondary">{description}</span></span>
+                      <input type="checkbox" name={key} checked={checked} className="size-5 shrink-0 accent-accent" onChange={(event) => {
+                        change(key, event.target.checked);
+                        setLocation(key);
+                        setPreview("card");
+                      }} />
+                    </label>
+                    {checked && <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t pt-3">
+                      <label className="flex items-center gap-2 text-xs font-semibold">Sıra
+                        <input name={orderKey} aria-label={`${label} sırası`} aria-describedby="placement-help" type="number" min={1} max={999} step={1} inputMode="numeric" placeholder="Otomatik" value={content[orderKey] ?? ""} className="w-24 rounded-md border border-border-strong bg-bg px-2 py-1.5 text-xs focus:border-accent focus:outline-none" onChange={(event) => change(orderKey, event.target.value === "" ? undefined : Number(event.target.value))} />
+                      </label>
+                      <a href="#yayin-onizleme" className="text-xs font-semibold text-accent hover:underline" onClick={() => { setLocation(key); setPreview("card"); }}>Yerleşimi gör</a>
+                    </div>}
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        </div>
+
+        <section id="yayin-onizleme" className={`${panel} scroll-mt-5 md:sticky md:top-5`} aria-labelledby="preview-title">
+          <div className="mb-4 flex items-center justify-between gap-2">
+            <h2 id="preview-title" className="flex items-center gap-2 font-display text-2xl font-bold"><Eye size={20} className="text-accent" aria-hidden /> Önizleme</h2>
           </div>
-          {preview === "card" && currentLocation && <>
-            <label className="mb-4 block text-sm font-semibold">Görünüm yeri
-              <select className={fieldStyle} value={currentLocation.key} onChange={(e) => setLocation(e.target.value as typeof location)}>
-                {selected.map(({ key, label, detail }) => <option key={key} value={key}>{key === "featured" ? `${label} → ${detail}` : label}</option>)}
-              </select>
-            </label>
-            <PublicationCard content={publication} />
-          </>}
-          {preview === "card" && !currentLocation && <p className="rounded-md border border-dashed p-5 text-sm text-text-secondary">Kartı görmek için bir görünüm yeri seç.</p>}
-          {preview === "page" && <div className="rounded-md border bg-bg p-4 sm:p-5"><PublicationArticle content={publication} preview /></div>}
-          <div className="mt-4 flex items-center gap-1.5 text-xs text-text-secondary"><ArrowUpRight size={14} aria-hidden /> {preview === "card" ? "Ziyaretçi bu karttan içeriği açar." : "Ziyaretçinin açacağı sayfa."}</div>
+          <div className="mb-4 flex gap-1 rounded-lg border bg-bg/80 p-1" role="group" aria-label="Önizleme görünümü">
+            <button className={tabButton} type="button" aria-pressed={preview === "card"} onClick={() => setPreview("card")}><LayoutGrid size={14} aria-hidden /> Yerleşim</button>
+            <button className={tabButton} type="button" aria-pressed={preview === "page"} onClick={() => setPreview("page")}><FileText size={14} aria-hidden /> İçerik sayfası</button>
+          </div>
+          {preview === "card" ? (
+            <>
+              <div className="mb-3 flex flex-wrap gap-2" role="group" aria-label="Önizleme konumu">
+                {destinations.map(({ key, label }) => <button key={key} type="button" aria-pressed={location === key} onClick={() => setLocation(key)} className="rounded-full border px-3 py-1.5 text-xs text-text-secondary hover:text-text-primary aria-pressed:border-accent/45 aria-pressed:bg-accent-soft aria-pressed:font-semibold aria-pressed:text-accent">{label}</button>)}
+              </div>
+              <div className="overflow-hidden rounded-xl border bg-bg/80">
+                <div className="flex items-center justify-between gap-2 border-b px-3 py-2.5 text-xs font-semibold text-text-secondary">
+                  <span>{location === "featured" ? "Öne Çıkan Yayınlar" : "Tüm yayınlar"}</span>
+                  <Link href={activeDestination.path} target="_blank" rel="noopener" aria-label={`${activeDestination.label} sayfasını aç`} className="rounded p-1 hover:text-accent"><ArrowUpRight size={14} aria-hidden /></Link>
+                </div>
+                {position < 0 ? <p className="p-4 text-sm text-text-secondary">Bu konum seçili değil.</p> : (
+                  <>
+                    <ol className="space-y-1 p-2.5" start={start + 1}>
+                      {neighbors.map((item, index) => <li key={item.id} className={`flex items-center gap-2 rounded-md px-2 py-2 text-xs ${item.id === draftId ? "bg-accent-soft font-semibold text-accent" : "text-text-secondary"}`}>
+                        <span className="w-6 shrink-0 text-center font-mono tabular-nums">{start + index + 1}</span>
+                        <span className="min-w-0 flex-1 truncate">{item.title || "Başlıksız içerik"}</span>
+                        {item.id === draftId && <Check size={13} className="shrink-0" aria-label="Bu içerik" />}
+                      </li>)}
+                    </ol>
+                    {outsideFeatured && <p role="status" className="border-t px-3 py-3 text-xs leading-relaxed text-accent">Bu içerik {position + 1}. sırada. Ana sayfada ilk {featuredPublicationLimit} kart görünür.</p>}
+                  </>
+                )}
+              </div>
+              <div className="mx-auto mt-4 max-w-sm overflow-hidden rounded-xl"><PublicationCard content={publication} /></div>
+            </>
+          ) : <div className="max-h-[36rem] overflow-auto rounded-xl border bg-bg/80 p-4 sm:p-5"><PublicationArticle content={publication} preview /></div>}
         </section>
       </div>
     </form>
