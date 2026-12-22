@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { ArrowUpRight, LogOut, PenLine } from "lucide-react";
-import { getPublicationAdminSession } from "@/lib/publication-auth";
+import { adminSignInPath, getPublicationAdminSession } from "@/lib/publication-auth";
 import { getPublications, localPublications } from "@/lib/publication-store";
 import { Editor } from "./Editor";
 import { Library } from "./Library";
@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: "Yayın Paneli", robots: { index: fal
 export default async function AdminPage({ searchParams }: { searchParams: Promise<{ edit?: string; saved?: string }> }) {
   await connection();
   const token = await getPublicationAdminSession();
-  if (!token) notFound();
+  if (!token) redirect(adminSignInPath);
   const params = await searchParams;
   const entries = await getPublications("admin", token).catch(() => null);
   const entry = entries?.find(({ id }) => id === params.edit) ?? null;
