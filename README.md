@@ -45,26 +45,27 @@ Yerelde denemek için `.env.local` dosyasına `CAKIROV_LOCAL_ADMIN=1` ekleyip
 `npm run dev -- --hostname 127.0.0.1` çalıştırın. Bu geliştirme modu
 örnek içerikleri git dışında tutulan `.cakirov-content` klasörüne yazar.
 
-Vercel için bir Supabase projesinde `supabase/publications.sql`,
-`supabase/admin-mfa.sql` ve `supabase/publications-access.sql` dosyalarını
-bu sırayla çalıştırın ve
-Supabase Authentication bölümünden tek yönetici hesabını oluşturun.
+Vercel için bir Supabase projesinde `supabase/publications.sql` ve
+`supabase/publications-access.sql` dosyalarını bu sırayla çalıştırın.
+Supabase Authentication bölümünden tek yönetici hesabını oluşturup e-posta
+adresini doğrulayın. Supabase SQL Editor üzerinden bu hesabın UUID'sini kaydedin:
+
+```sql
+insert into cakirov_private.publication_owner (owner_id)
+values ('YONETICI_KULLANICI_UUID'::uuid);
+```
+
 Vercel'de şu sunucu ortam değişkenlerini tanımlayın:
 
 - `CAKIROV_SUPABASE_URL` — Supabase proje adresi
 - `CAKIROV_SUPABASE_PUBLISHABLE_KEY` — Supabase publishable anahtarı
 - `CAKIROV_SUPABASE_SECRET_KEY` — Supabase secret anahtarı
-- `CAKIROV_ADMIN_USER_ID` — yönetici hesabının Supabase kullanıcı UUID'si
-- `CAKIROV_MFA_SETUP_CODE` — yalnızca ilk doğrulama kurulumu için rastgele, en az 24 karakterli gizli kod
+- `CAKIROV_ADMIN_USER_ID` — veritabanında tanımladığınız aynı yönetici UUID'si
 
 Vercel Marketplace bağlantısı, ilk üç değer için eşdeğer
 `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` ve `SUPABASE_SECRET_KEY`
-değişkenlerini doldurur. Bu durumda yönetici UUID'si ve ilk kurulum kodu eklenir.
+değişkenlerini doldurur. Bu durumda yönetici UUID'sini ekleyin.
 
-Yönetici, e-posta ve paroladan sonra kurulum kodunu girip QR kodunu doğrulama
-uygulamasında tarar. İlk doğrulama tamamlanınca Supabase'de bu doğrulayıcı
-yöneticiye bağlanır. Vercel'deki kurulum kodu daha sonra kaldırılabilir.
-Sonraki girişlerde parola ve doğrulama uygulamasındaki kod gerekir.
-Kayıtlı doğrulayıcının erişimi kaybolursa önce sahipliği Supabase panelinden
-doğrulayın ve eski faktörü kaldırıp güvenilir faktör kaydını sıfırlayın.
+Yönetici, doğrulanmış e-posta adresi ve parolasıyla `/yonetim-giris` sayfasından
+giriş yapar. Yeni kullanıcı kaydı kapalı tutulur.
 Geliştirme modundaki içerikler veritabanına otomatik taşınmaz.

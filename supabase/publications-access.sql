@@ -2,6 +2,13 @@ begin;
 
 create schema if not exists cakirov_private;
 
+create table if not exists cakirov_private.publication_owner (
+  singleton boolean primary key default true check (singleton),
+  owner_id uuid not null references auth.users(id) on delete cascade
+);
+alter table cakirov_private.publication_owner enable row level security;
+revoke all on cakirov_private.publication_owner from public, anon, authenticated;
+
 create or replace function cakirov_private.is_publication_admin()
 returns boolean
 language sql
@@ -9,10 +16,13 @@ stable
 security definer
 set search_path = ''
 as $$
-  select coalesce((select auth.jwt()) ->> 'aal' = 'aal2', false)
-    and exists (
-      select 1 from public.cakirov_admin_mfa where owner_id = (select auth.uid())
-    );
+  select exists (
+    select 1
+    from cakirov_private.publication_owner as owner
+    join auth.users as account on account.id = owner.owner_id
+    where owner.owner_id = (select auth.uid())
+      and account.email_confirmed_at is not null
+  ) and coalesce((select auth.jwt()) -> 'amr' @> '[{"method":"password"}]'::jsonb, false);
 $$;
 
 revoke all on schema cakirov_private from public;
