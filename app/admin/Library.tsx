@@ -13,7 +13,7 @@ const filters = [
   { id: "draft", label: "Taslak" },
 ] as const;
 
-export function Library({ entries, currentId }: { entries: LibraryEntry[]; currentId?: string }) {
+export function Library({ entries }: { entries: LibraryEntry[] }) {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<(typeof filters)[number]["id"]>("all");
   const published = entries.filter((entry) => entry.publishedAt).length;
@@ -26,11 +26,11 @@ export function Library({ entries, currentId }: { entries: LibraryEntry[]; curre
   });
 
   return (
-    <aside id="icerikler" aria-labelledby="library-heading" className="min-w-0 scroll-mt-5 self-start rounded-2xl border bg-panel-2/70 lg:sticky lg:top-5">
-      <div className="p-4">
+    <section aria-labelledby="library-heading" className="min-w-0 rounded-2xl border bg-panel-2">
+      <div className="p-4 sm:p-6">
         <div className="mb-4 flex items-center justify-between gap-2">
-          <h2 id="library-heading" className="flex items-center gap-2 text-sm font-bold"><LibraryBig size={17} className="text-text-secondary" aria-hidden /> İçerik arşivi</h2>
-          <Link href="/admin" aria-label="Yeni içerik oluştur" className="grid size-9 place-items-center rounded-lg border bg-bg text-accent transition hover:border-accent"><Plus size={17} aria-hidden /></Link>
+          <h1 id="library-heading" className="flex items-center gap-2 font-display text-3xl font-bold"><LibraryBig size={21} className="text-text-secondary" aria-hidden /> İçerik arşivi</h1>
+          <Link href="/admin?view=new" aria-label="Yeni içerik oluştur" className="grid size-9 place-items-center rounded-lg border bg-bg text-accent transition hover:border-accent"><Plus size={17} aria-hidden /></Link>
         </div>
         <label className="flex items-center gap-2 rounded-lg border bg-bg px-3 focus-within:border-accent">
           <Search size={15} className="shrink-0 text-text-secondary" aria-hidden />
@@ -45,13 +45,13 @@ export function Library({ entries, currentId }: { entries: LibraryEntry[]; curre
         </div>
       </div>
       {visibleEntries.length ? (
-        <ul className="max-h-[60vh] space-y-1 overflow-y-auto border-t p-2">
+        <ul className="space-y-1 border-t p-2 sm:p-4">
           {visibleEntries.map((entry) => {
             const Icon = entry.kind === "video" ? Play : FileText;
             const locations = [entry.featured && "Ana Sayfa", entry.listed && "Yayınlar"].filter(Boolean);
             return (
               <li key={entry.id}>
-                <Link href={`/admin?edit=${entry.id}`} aria-current={entry.id === currentId ? "page" : undefined} className="flex items-start gap-2.5 rounded-lg border border-transparent px-2 py-2.5 transition hover:bg-bg-elevated aria-[current=page]:border-accent/40 aria-[current=page]:bg-accent-soft">
+                <Link href={`/admin?edit=${entry.id}`} className="flex items-start gap-2.5 rounded-lg border border-transparent px-3 py-3 transition hover:bg-bg-elevated">
                   <Icon size={15} className="mt-0.5 shrink-0 text-accent" aria-hidden />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-semibold">{entry.title || "Başlıksız taslak"}</span>
@@ -64,6 +64,6 @@ export function Library({ entries, currentId }: { entries: LibraryEntry[]; curre
           })}
         </ul>
       ) : <p className="border-t px-4 py-5 text-sm text-text-secondary" role="status">{entries.length ? "Aramana uyan içerik yok." : "Kaydedilmiş içerik yok."}</p>}
-    </aside>
+    </section>
   );
 }

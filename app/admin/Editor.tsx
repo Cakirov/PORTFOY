@@ -60,7 +60,6 @@ export function Editor({ entry, placements }: { entry: Publication | null; place
             <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold ${entry?.publishedAt ? "border-secondary/35 bg-secondary-soft text-secondary" : "bg-bg-elevated text-text-secondary"}`}>
               <span className="size-1.5 rounded-full bg-current" />{entry?.publishedAt ? "Yayında" : entry ? "Taslak" : "Yeni taslak"}
             </span>
-            <Link href="#icerikler" className="text-xs text-text-secondary underline lg:hidden">İçerik arşivi</Link>
           </div>
           <h1 className="font-display text-4xl font-bold tracking-tight sm:text-5xl">{entry ? "İçeriği düzenle" : "Yeni içerik"}</h1>
           {entry?.title && <p className="mt-1 break-words text-sm text-text-secondary">{entry.title}</p>}
